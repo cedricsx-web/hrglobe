@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UN Human Rights Globe</title>
+<meta name="claude:search" content="An interactive 3D globe showing, for every UN Member State, the ratification status of the 18 international human rights treaties and optional protocols, and its latest Universal Periodic Review results. Click a country to see each treaty with signature or ratification year, and the number of UPR recommendations received, supported and noted. Data from OHCHR only. Choropleth world map, human rights atlas.">
+<style>
+  :root { --un:#009EDB; --ink:#e9f1f7; --muted:#97abbd; --panel:rgba(8,18,30,.88); --line:rgba(255,255,255,.09);
+          --party:#2bb673; --sign:#f2b134; --none:#5b6b7a; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:#02060c; color:var(--ink);
+    font-family:"Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif; overflow:hidden; font-size:13px; }
+  button, input, select { font:inherit; color:inherit; }
+  a { color:#7fc8f0; }
+  #globe { position:absolute; inset:0; z-index:0; }
+  .panel { background:var(--panel); border:1px solid rgba(0,158,219,.25); border-radius:12px; backdrop-filter:blur(8px); }
+  header { position:absolute; top:16px; left:20px; right:20px; z-index:6; display:flex; align-items:flex-start; gap:16px; pointer-events:none; }
+  header h1 { margin:0; font-size:21px; font-weight:600; }
+  header h1 span { color:var(--un); }
+  header p { margin:3px 0 0; color:var(--muted); font-size:12.5px; }
+  .search { margin-left:auto; pointer-events:auto; position:relative; }
+  .search input { width:240px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16); border-radius:8px; padding:7px 11px; outline:none; }
+  .search input:focus { border-color:var(--un); }
+  #sugg { position:absolute; right:0; top:38px; width:280px; max-height:300px; overflow:auto; display:none; padding:4px; z-index:20; }
+  #sugg div { padding:6px 9px; border-radius:6px; cursor:pointer; }
+  #sugg div:hover, #sugg div.on { background:rgba(255,255,255,.09); }
+
+  #side { position:absolute; left:20px; top:78px; bottom:20px; width:290px; z-index:5; overflow-y:auto; scrollbar-width:thin; padding:12px; }
+  #side h3 { margin:4px 0 8px; font-size:11px; text-transform:uppercase; letter-spacing:1.2px; color:var(--muted); font-weight:600; }
+  .vbtn { display:flex; align-items:center; gap:8px; width:100%; text-align:left; background:none; border:1px solid transparent; padding:6px 8px; border-radius:7px; cursor:pointer; }
+  .vbtn:hover { background:rgba(255,255,255,.06); }
+  .vbtn.on { background:rgba(0,158,219,.18); border-color:rgba(0,158,219,.5); }
+  .vbtn .ac { font-weight:600; min-width:78px; font-size:12px; }
+  .vbtn .nm { color:var(--muted); font-size:11.5px; line-height:1.25; }
+  .vbtn .ct { margin-left:auto; font-size:11px; color:#b9cde0; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .vbtn.op { padding-left:20px; }
+  .vbtn.op .ac { font-weight:500; color:#cfe3f2; }
+  .grp { margin-bottom:12px; }
+  .sep { height:1px; background:var(--line); margin:10px 0; }
+
+  #legend { position:absolute; left:50%; bottom:20px; transform:translateX(-50%); z-index:5; padding:9px 14px; display:flex; gap:14px; align-items:center; font-size:12px; white-space:nowrap; }
+  #legend .sw { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:5px; vertical-align:-2px; }
+  #legend .bar { width:160px; height:10px; border-radius:5px; display:inline-block; vertical-align:-1px; margin:0 6px; }
+  #legend .lt { color:var(--muted); }
+
+  #card { position:absolute; right:20px; top:78px; bottom:20px; width:380px; z-index:5; overflow-y:auto; scrollbar-width:thin; padding:16px; display:none; }
+  #card.open { display:block; }
+  #card .x { position:absolute; right:10px; top:8px; background:none; border:0; font-size:20px; color:var(--muted); cursor:pointer; }
+  #card h2 { margin:0 26px 2px 0; font-size:19px; font-weight:600; }
+  #card .sub { color:var(--muted); font-size:12px; margin-bottom:10px; }
+  .kpis { display:flex; gap:8px; margin:8px 0 14px; }
+  .kpi { flex:1; background:rgba(255,255,255,.05); border-radius:8px; padding:8px 10px; }
+  .kpi b { display:block; font-size:20px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .kpi span { font-size:11px; color:var(--muted); }
+  table.tr { width:100%; border-collapse:collapse; font-size:12px; }
+  table.tr td { padding:4px 4px; border-bottom:1px solid var(--line); vertical-align:top; }
+  table.tr td.a { font-weight:600; white-space:nowrap; }
+  table.tr tr.op td.a { font-weight:500; padding-left:14px; color:#cfe3f2; }
+  table.tr td.n { color:var(--muted); font-size:11.5px; }
+  .pill { display:inline-block; padding:1px 7px; border-radius:10px; font-size:11px; white-space:nowrap; }
+  .pill.P { background:rgba(43,182,115,.2); color:#7fe0ad; }
+  .pill.S { background:rgba(242,177,52,.18); color:#ffd27a; }
+  .pill.N { background:rgba(255,255,255,.07); color:#9fb0bf; }
+  .sec { margin-top:16px; }
+  .sec h4 { margin:0 0 8px; font-size:11px; text-transform:uppercase; letter-spacing:1.2px; color:var(--un); }
+  .row { display:flex; justify-content:space-between; gap:10px; padding:3px 0; font-size:12.5px; }
+  .row span:first-child { color:var(--muted); }
+  .sbar { display:flex; height:10px; border-radius:5px; overflow:hidden; margin:8px 0 4px; background:rgba(255,255,255,.06); }
+  .sbar i { display:block; height:100%; }
+  .src { margin-top:16px; font-size:11px; color:var(--muted); line-height:1.5; }
+  .note { font-size:11px; color:var(--muted); margin-top:6px; line-height:1.45; }
+
+  #tip { position:fixed; z-index:30; pointer-events:none; padding:6px 10px; font-size:12px; display:none; border-radius:8px; }
+  #about { position:absolute; left:20px; bottom:20px; z-index:4; }
+  #loader { position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; background:#02060c; transition:opacity .6s; color:#7fc8f0; letter-spacing:1.5px; text-transform:uppercase; font-weight:600; pointer-events:none; }
+  #loader.done { opacity:0; }
+  @media (max-width: 900px) {
+    header p { display:none; }
+    .search input { width:150px; }
+    #side { top:auto; bottom:64px; height:34vh; width:auto; right:20px; }
+    #card { left:10px; right:10px; width:auto; top:64px; bottom:auto; max-height:56vh; }
+    #legend { bottom:12px; font-size:11px; padding:7px 10px; max-width:94vw; overflow:auto; }
+  }
+</style>
+</head>
+<body>
+<div id="globe"></div>
+<div id="loader">Loading globe…</div>
+<header>
+  <div>
+    <h1>UN Human Rights <span>Globe</span></h1>
+    <p>Ratification of the 18 international human rights instruments, and the Universal Periodic Review</p>
+  </div>
+  <div class="search">
+    <input id="q" placeholder="Find a country…" autocomplete="off">
+    <div id="sugg" class="panel"></div>
+  </div>
+</header>
+<aside id="side" class="panel"></aside>
+<div id="legend" class="panel"></div>
+<section id="card" class="panel"></section>
+<div id="tip" class="panel"></div>
+
+<script>/*__GLOBE_LIB__*/</script>
+<script>
+const WORLD = __WORLD__;
+const RAT = __RAT__;        // { ISO3: [18 codes] }  code = "P1987" party since, "S1985" signatory since, "-" no action
+const NAMES = __NAMES__;    // { ISO3: OHCHR name }
+const UPR = __UPR__;        // { ISO3: {...} }
+const META = __META__;
+const LINES = __LINES__;
+const IMP = __IMP__;      // { ISO3: {cyc, prevDate, prevS, rep} } follow-up proxy
+const impShare = iso => { const m = IMP[iso]; return m && m.prevS >= 10 ? 1 - m.rep / m.prevS : null; };
+const ratSince = iso => { const m = IMP[iso]; if (!m || !m.prevDate) return []; const y0 = +m.prevDate.slice(0,4); return INST.map((t,i) => [t[0], RAT[iso][i]]).filter(([a,c]) => c[0]==='P' && +c.slice(1) > y0).map(([a,c]) => a + ' (' + c.slice(1) + ')'); };
+const TEX = 'data:image/jpeg;base64,__TEX__';
+const TEX_LO = 'data:image/jpeg;base64,__TEX_LO__';
+
+const INST = [
+ ['ICERD','International Convention on the Elimination of All Forms of Racial Discrimination',1965,0],
+ ['ICCPR','International Covenant on Civil and Political Rights',1966,0],
+ ['ICCPR-OP1','Optional Protocol to the ICCPR (individual complaints)',1966,1],
+ ['ICCPR-OP2','Second Optional Protocol to the ICCPR, aiming at the abolition of the death penalty',1989,1],
+ ['ICESCR','International Covenant on Economic, Social and Cultural Rights',1966,0],
+ ['OP-ICESCR','Optional Protocol to the ICESCR (individual complaints)',2008,1],
+ ['CEDAW','Convention on the Elimination of All Forms of Discrimination against Women',1979,0],
+ ['OP-CEDAW','Optional Protocol to CEDAW (individual complaints and inquiries)',1999,1],
+ ['CAT','Convention against Torture and Other Cruel, Inhuman or Degrading Treatment or Punishment',1984,0],
+ ['OP-CAT','Optional Protocol to the CAT (prevention of torture, visits to places of detention)',2002,1],
+ ['CRC','Convention on the Rights of the Child',1989,0],
+ ['OP-CRC-AC','Optional Protocol to the CRC on the involvement of children in armed conflict',2000,1],
+ ['OP-CRC-SC','Optional Protocol to the CRC on the sale of children, child prostitution and child pornography',2000,1],
+ ['OP-CRC-IC','Optional Protocol to the CRC on a communications procedure',2011,1],
+ ['ICMW','International Convention on the Protection of the Rights of All Migrant Workers and Members of Their Families',1990,0],
+ ['CPED','International Convention for the Protection of All Persons from Enforced Disappearance',2006,0],
+ ['CRPD','Convention on the Rights of Persons with Disabilities',2006,0],
+ ['OP-CRPD','Optional Protocol to the CRPD (individual complaints and inquiries)',2006,1],
+];
+const COL = { P:'#2bb673', S:'#f2b134', N:'#5b6b7a' };
+const has = iso => iso && RAT[iso];
+const st = (iso,i) => { const c = RAT[iso][i]; return c[0]==='-' ? 'N' : c[0]; };
+const yr = (iso,i) => RAT[iso][i].slice(1) || '';
+const nParty = iso => RAT[iso].filter(c => c[0]==='P').length;
+const nSign = iso => RAT[iso].filter(c => c[0]==='S').length;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---------- colour scales ----------
+function lerp(a,b,t){ const pa=a.match(/\w\w/g).map(h=>parseInt(h,16)), pb=b.match(/\w\w/g).map(h=>parseInt(h,16));
+  return '#'+pa.map((v,i)=>Math.round(v+(pb[i]-v)*t).toString(16).padStart(2,'0')).join(''); }
+function ramp(stops, t){ t=Math.max(0,Math.min(1,t)); const n=stops.length-1, k=Math.min(n-1,Math.floor(t*n)); return lerp(stops[k].slice(1),stops[k+1].slice(1),t*n-k); }
+const BLUES = ['#1a2a3d','#1d4f7a','#1f7ab8','#3aa7e6','#9ad8ff'];
+const TEALS = ['#3b1f2b','#7a3b3b','#c07a2e','#8fb34a','#2bb673'];
+const MAXREC = Math.max(...Object.values(UPR).map(u=>u.total||0), 1);
+
+let view = 'all';   // 'all' | instrument index | 'upr-total' | 'upr-supp'
+function valueColor(iso){
+  if (!has(iso)) return null;
+  if (view === 'all') return ramp(BLUES, nParty(iso)/18);
+  if (typeof view === 'number') return COL[st(iso,view)];
+  if (view === 'impl') { const v = impShare(iso); return v == null ? null : ramp(TEALS, (v-0.7)/0.3); }
+  const u = UPR[iso]; if (!u || !u.total) return null;
+  if (view === 'upr-total') return ramp(BLUES, Math.sqrt(u.total/MAXREC));
+  if (view === 'upr-supp') return ramp(TEALS, (supportedShare(u)-0.4)/0.6);
+  if (view === 'impl') { const v = impShare(iso); return v == null ? null : ramp(TEALS, (v-0.7)/0.3); }
+}
+const supportedShare = u => u.total ? (u.S + 0.5*(u.SN||0)) / u.total : 0;
+function capColor(iso, hover){
+  const c = valueColor(iso); if (!c) return hover ? 'rgba(255,255,255,.18)' : 'rgba(120,135,150,.10)';
+  const a = (iso===selected) ? 'f2' : hover ? 'ee' : 'c8'; return c + a;
+}
+
+// ---------- globe ----------
+let selected = null, hovered = null;
+const el = document.getElementById('globe');
+const feats = WORLD.features;
+const globe = Globe()(el)
+  .globeImageUrl(TEX_LO).backgroundColor('#02060c')
+  .showAtmosphere(true).atmosphereColor('#5fb8ff').atmosphereAltitude(0.15)
+  .polygonsData(feats)
+  .polygonAltitude(d => d.properties.iso===selected ? 0.03 : d.properties.iso===hovered && has(d.properties.iso) ? 0.014 : 0.006)
+  .polygonCapColor(d => capColor(d.properties.iso, d.properties.iso===hovered))
+  .polygonSideColor(() => 'rgba(0,158,219,.18)')
+  .polygonStrokeColor(d => d.properties.disputed || d.properties.nsgt ? '#ffb020' : d.properties.iso===selected ? '#ffffff' : 'rgba(255,240,170,.45)')
+  .polygonsTransitionDuration(250)
+  .onPolygonHover(d => { hovered = d ? d.properties.iso : null; el.style.cursor = d && has(hovered) ? 'pointer' : ''; refresh(); showTip(d); })
+  .onPolygonClick(d => { if (has(d.properties.iso)) select(d.properties.iso, false); })
+  .onGlobeClick(() => select(null));
+// UN map conventions: dotted Line of Control in Jammu and Kashmir, dashed undetermined boundaries
+globe.pathsData(LINES).pathPoints('coords').pathPointLat(p => p[1]).pathPointLng(p => p[0])
+  .pathPointAlt(0.02).pathStroke(1.6).pathColor(() => '#ffb020')
+  .pathDashLength(d => d.kind==='loc' ? 0.012 : 0.03).pathDashGap(d => d.kind==='loc' ? 0.012 : 0.02).pathTransitionDuration(0);
+// small states: a dot so they can be found and clicked
+const SMALL = feats.filter(f => has(f.properties.iso) && f.properties.small);
+globe.pointsData(SMALL).pointLat(d=>d.properties.lat).pointLng(d=>d.properties.lng)
+  .pointAltitude(0.012).pointRadius(0.45).pointResolution(16)
+  .pointColor(d => valueColor(d.properties.iso) || '#8899aa')
+  .onPointHover(d => { hovered = d ? d.properties.iso : null; el.style.cursor = d ? 'pointer':''; showTip(d); })
+  .onPointClick(d => select(d.properties.iso, false));
+globe.controls().autoRotate = true; globe.controls().autoRotateSpeed = 0.35;
+globe.pointOfView({ lat: 20, lng: 10, altitude: 2.3 });
+el.addEventListener('pointerdown', () => { globe.controls().autoRotate = false; });
+const ro = () => globe.width(innerWidth).height(innerHeight); addEventListener('resize', ro); ro();
+setTimeout(() => { document.getElementById('loader').classList.add('done'); }, 600);
+setTimeout(() => { const im = new Image(); im.onload = () => globe.globeImageUrl(TEX); im.src = TEX; }, 1500);
+function refresh(){ globe.polygonCapColor(globe.polygonCapColor()).polygonAltitude(globe.polygonAltitude()).polygonStrokeColor(globe.polygonStrokeColor()); globe.pointColor(globe.pointColor()); }
+
+// ---------- tooltip ----------
+const tip = document.getElementById('tip');
+let mx=0,my=0; addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; tip.style.left=(mx+14)+'px'; tip.style.top=(my+12)+'px'; });
+function showTip(d){
+  if (!d) { tip.style.display='none'; return; }
+  const iso = d.properties.iso; let h;
+  const P = d.properties;
+  const extra = P.name==='Western Sahara' ? 'Non-Self-Governing Territory (UN list)' : P.name==='Crimea' ? 'Part of Ukraine under GA resolution 68/262' : P.name==='Golan' ? 'Occupied Syrian Golan (SC resolution 497)' : P.name==='Siachen Glacier' ? 'Part of Jammu and Kashmir: final status not yet agreed' : P.territoryOf ? (P.nsgt ? 'Non-Self-Governing Territory, administered by ' : 'Territory of ') + P.territoryOf + '; treaty data cover States only' : '';
+  if (!has(iso) || P.name==='Western Sahara') h = '<b>' + esc(P.name.replace(/ \((France|USA|UK|Denmark|Finland|China|Netherlands|New Zealand|Australia|Norway)\)$/,'')) + '</b><br><span style="color:#97abbd">' + esc(extra || 'No UN treaty data') + '</span>';
+  else {
+    h = '<b>'+esc(NAMES[iso])+'</b>' + (P.owner ? ' <span style="color:#ffcf70">('+esc(P.name)+')</span>' : '') + '<br>' + (extra && P.owner ? '<span style="color:#ffcf70">'+esc(extra)+'</span><br>' : '');
+    if (view==='all') h += nParty(iso)+' of 18 ratified' + (nSign(iso)? ', '+nSign(iso)+' signed only':'');
+    else if (typeof view==='number') { const s=st(iso,view); h += INST[view][0]+': '+(s==='P'?'State party since '+yr(iso,view):s==='S'?'Signatory since '+yr(iso,view):'No action'); }
+    else if (view==='impl') { const m=IMP[iso], v=impShare(iso); h += v==null ? 'Not enough data' : m.rep+' of '+m.prevS+' supported recommendations made again ('+Math.round(100*(1-v))+'%)'; }
+    else { const u=UPR[iso]; h += u&&u.total ? 'UPR cycle '+u.cycle+': '+u.total+' recommendations, '+Math.round(100*supportedShare(u))+'% supported' : 'No UPR data'; }
+  }
+  tip.innerHTML = h; tip.style.display='block';
+}
+
+// ---------- side panel ----------
+const side = document.getElementById('side');
+const ISOS = Object.keys(RAT);
+function countFor(i){ return ISOS.filter(c => st(c,i)==='P').length; }
+function buildSide(){
+  let h = '<h3>Overview</h3>';
+  h += '<button class="vbtn" data-v="all"><span class="ac">All 18</span><span class="nm">Number of instruments ratified</span></button>';
+  h += '<div class="sep"></div><h3>Treaties and optional protocols</h3>';
+  INST.forEach((t,i) => {
+    h += '<button class="vbtn'+(t[3]?' op':'')+'" data-v="'+i+'" title="'+esc(t[1])+' ('+t[2]+')"><span class="ac">'+t[0]+'</span><span class="ct">'+countFor(i)+' parties</span></button>';
+  });
+  h += '<div class="sep"></div><h3>Universal Periodic Review</h3>';
+  h += '<button class="vbtn" data-v="upr-total"><span class="ac">Received</span><span class="nm">Recommendations received, latest cycle</span></button>';
+  h += '<button class="vbtn" data-v="upr-supp"><span class="ac">Supported</span><span class="nm">Share of recommendations supported</span></button>';
+  h += '<button class="vbtn" data-v="impl"><span class="ac">Follow-up</span><span class="nm">Proxy: supported recommendations not made again at the next review</span></button>';
+  h += '<div class="src">Sources: OHCHR <a href="https://indicators.ohchr.org/" target="_blank" rel="noopener">Status of Ratification Interactive Dashboard</a>, data retrieved '+META.ratDate+'. UPR: OHCHR <a href="https://uhri.ohchr.org/" target="_blank" rel="noopener">Universal Human Rights Index</a>, retrieved '+META.uprDate+'.<br><br>The boundaries and names shown and the designations used on this map do not imply official endorsement or acceptance by the United Nations. Dotted line represents approximately the Line of Control in Jammu and Kashmir agreed upon by India and Pakistan; the final status of Jammu and Kashmir has not yet been agreed upon by the parties. Final boundary between the Republic of Sudan and the Republic of South Sudan has not yet been determined. Final status of the Abyei area is not yet determined. A dispute exists between the Governments of Argentina and the United Kingdom concerning sovereignty over the Falkland Islands (Malvinas). Amber outlines mark areas whose status is disputed or not yet determined, and Non-Self-Governing Territories.</div>';
+  side.innerHTML = h;
+  side.querySelectorAll('.vbtn').forEach(b => b.onclick = () => setView(b.dataset.v));
+}
+function setView(v){
+  view = /^\d+$/.test(v) ? +v : v;
+  side.querySelectorAll('.vbtn').forEach(b => b.classList.toggle('on', b.dataset.v === String(v)));
+  buildLegend(); refresh();
+}
+
+// ---------- legend ----------
+const legend = document.getElementById('legend');
+function buildLegend(){
+  let h='';
+  if (view==='all') h = '<span class="lt">Instruments ratified</span> 0<span class="bar" style="background:linear-gradient(90deg,'+BLUES.join(',')+')"></span>18';
+  else if (typeof view==='number') { const t=INST[view];
+    h = '<b>'+t[0]+'</b><span class="lt" style="max-width:340px;overflow:hidden;text-overflow:ellipsis">'+esc(t[1])+'</span>'+
+      '<span><i class="sw" style="background:'+COL.P+'"></i>State party</span><span><i class="sw" style="background:'+COL.S+'"></i>Signatory</span><span><i class="sw" style="background:'+COL.N+'"></i>No action</span>'; }
+  else if (view==='upr-total') h = '<span class="lt">UPR recommendations received (latest cycle)</span> 0<span class="bar" style="background:linear-gradient(90deg,'+BLUES.join(',')+')"></span>'+MAXREC;
+  else if (view==='impl') h = '<span class="lt">Follow-up proxy: supported recommendations not repeated at the next review</span> ≤70%<span class="bar" style="background:linear-gradient(90deg,'+TEALS.join(',')+')"></span>100%';
+  else h = '<span class="lt">Share of UPR recommendations supported</span> ≤40%<span class="bar" style="background:linear-gradient(90deg,'+TEALS.join(',')+')"></span>100%';
+  legend.innerHTML = h;
+}
+
+// ---------- country card ----------
+const card = document.getElementById('card');
+function fmtDate(s){ if(!s) return ''; const d=new Date(s+'T00:00:00Z'); return d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}); }
+function select(iso, fly=true){
+  selected = iso; refresh();
+  if (!iso) { card.classList.remove('open'); return; }
+  const f = feats.find(f => f.properties.iso === iso && !f.properties.owner);
+  if (fly && f) globe.pointOfView({ lat:f.properties.lat, lng:f.properties.lng, altitude:1.6 }, 900);
+  globe.controls().autoRotate = false;
+  const p = nParty(iso), s = nSign(iso);
+  let h = '<button class="x" title="Close">×</button><h2>'+esc(NAMES[iso])+'</h2>';
+  h += '<div class="kpis"><div class="kpi"><b>'+p+'<small style="font-size:12px;color:#97abbd"> / 18</small></b><span>ratified or acceded</span></div>'+
+       '<div class="kpi"><b>'+s+'</b><span>signed, not ratified</span></div><div class="kpi"><b>'+(18-p-s)+'</b><span>no action</span></div></div>';
+  h += '<table class="tr">';
+  INST.forEach((t,i) => { const v=st(iso,i), y=yr(iso,i);
+    h += '<tr class="'+(t[3]?'op':'')+'"><td class="a" title="'+esc(t[1])+'">'+t[0]+'</td><td class="n">'+esc(t[1])+'</td><td style="text-align:right"><span class="pill '+v+'">'+
+      (v==='P'?'Party'+(y?' '+y:''):v==='S'?'Signed'+(y?' '+y:''):'No action')+'</span></td></tr>'; });
+  h += '</table><div class="note">Party = ratification, accession or succession. Year = year the State became a party, or signed.</div>';
+  const u = UPR[iso];
+  h += '<div class="sec"><h4>Universal Periodic Review (Human Rights Council)</h4>';
+  if (u && u.total) {
+    const sp = u.S||0, sn = u.SN||0, no = u.N||0, other = Math.max(0, u.total-sp-sn-no);
+    h += '<div class="row"><span>Latest cycle</span><span>Cycle '+u.cycle+(u.session?' · UPR Working Group '+esc(u.session):'')+'</span></div>';
+    if (u.date) h += '<div class="row"><span>Working Group report</span><span>'+(u.symbol?'<a href="https://docs.un.org/en/'+esc(u.symbol)+'" target="_blank" rel="noopener">'+esc(u.symbol)+'</a> · ':'')+fmtDate(u.date)+'</span></div>';
+    h += '<div class="row"><span>Recommendations received</span><span><b>'+u.total+'</b></span></div>';
+    h += '<div class="sbar"><i style="width:'+(100*sp/u.total)+'%;background:#2bb673"></i><i style="width:'+(100*sn/u.total)+'%;background:#8fb34a"></i><i style="width:'+(100*no/u.total)+'%;background:#e0685a"></i><i style="width:'+(100*other/u.total)+'%;background:#5b6b7a"></i></div>';
+    h += '<div class="row"><span><i class="sw"></i>Supported</span><span>'+sp+' ('+Math.round(100*sp/u.total)+'%)</span></div>';
+    if (sn) h += '<div class="row"><span>Partly supported / noted</span><span>'+sn+'</span></div>';
+    h += '<div class="row"><span>Noted</span><span>'+no+' ('+Math.round(100*no/u.total)+'%)</span></div>';
+    if (other) h += '<div class="row"><span>Position not recorded</span><span>'+other+'</span></div>';
+    h += '<div class="row"><span>All UPR recommendations, cycles 1 to '+u.cycle+'</span><span>'+u.allUpr+'</span></div>';
+    if (u.tb) h += '<div class="row"><span>Treaty body recommendations (latest review by each committee)</span><span>'+u.tb+'</span></div>';
+  } else h += '<div class="note">No UPR recommendations found in the Universal Human Rights Index for this State.</div>';
+  const m = IMP[iso];
+  h += '<div class="sec"><h4>Follow-up of recommendations (proxy)</h4>';
+  if (m && m.prevS) {
+    const share = m.rep / m.prevS;
+    h += '<div class="row"><span>Previous review</span><span>Cycle '+(m.cyc-1)+(m.prevDate?' · report '+fmtDate(m.prevDate):'')+'</span></div>';
+    h += '<div class="row"><span>Recommendations supported then</span><span><b>'+m.prevS+'</b></span></div>';
+    h += '<div class="row"><span>Made again at cycle '+m.cyc+'</span><span>'+m.rep+' ('+Math.round(100*share)+'%)</span></div>';
+    h += '<div class="sbar"><i style="width:'+(100*(1-share))+'%;background:#2bb673"></i><i style="width:'+(100*share)+'%;background:#e0685a"></i></div>';
+    const rs = ratSince(iso);
+    h += '<div class="row"><span>Instruments ratified since that review</span><span style="text-align:right">'+(rs.length? esc(rs.join(', ')) : 'None')+'</span></div>';
+    h += '<div class="note">Not an official UN measure. A supported recommendation that comes back at the next review usually was not fully implemented. Repeats are found by comparing the wording of the recommendations in the UN Human Rights Index, so some are missed and some near-duplicates may be counted. Ratifications are from the OHCHR dashboard.</div>';
+  } else h += '<div class="note">Not available: this State has only one UPR cycle in the UN Human Rights Index, or none.</div>';
+  h += '</div>';
+  const iso2 = META.iso2[iso];
+  h += '<div class="row" style="margin-top:8px"><span>Documents</span><span>'+(iso2?'<a href="https://www.ohchr.org/en/hr-bodies/upr/'+iso2.toLowerCase()+'-index" target="_blank" rel="noopener">OHCHR UPR country page</a>':'')+'</span></div>';
+  h += '</div><div class="src">Ratification: OHCHR Status of Ratification dashboard ('+META.ratDate+'). UPR: Universal Human Rights Index ('+META.uprDate+'). Positions as recorded by the UHRI; a few recent reviews may not yet show the State\'s responses.</div>';
+  card.innerHTML = h; card.classList.add('open');
+  card.querySelector('.x').onclick = () => select(null);
+}
+
+// ---------- search ----------
+const q = document.getElementById('q'), sugg = document.getElementById('sugg');
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+let hits = [];
+q.addEventListener('input', () => {
+  const v = norm(q.value.trim()); if (!v) { sugg.style.display='none'; return; }
+  hits = ISOS.filter(i => norm(NAMES[i]).includes(v) || i.toLowerCase()===v).slice(0,12);
+  sugg.innerHTML = hits.map((i,k) => '<div data-i="'+i+'" class="'+(k?'':'on')+'">'+esc(NAMES[i])+'</div>').join('');
+  sugg.style.display = hits.length ? 'block':'none';
+  sugg.querySelectorAll('div').forEach(d => d.onclick = () => { select(d.dataset.i); sugg.style.display='none'; q.value=''; q.blur(); });
+});
+q.addEventListener('keydown', e => { if (e.key==='Enter' && hits[0]) { select(hits[0]); sugg.style.display='none'; q.value=''; q.blur(); } if (e.key==='Escape') { sugg.style.display='none'; q.blur(); } });
+
+buildSide(); setView('all');
+</script>
+</body>
+</html>

@@ -8,6 +8,7 @@ Interactive 3D globe showing, for every UN Member State, the status of the 18 in
 - Number of instruments ratified per State, or the status of one instrument (State party, signatory, no action)
 - Per country: each instrument with the year of ratification/accession or signature
 - UPR (Human Rights Council): latest cycle, Working Group session and report, recommendations received, supported and noted
+- Follow-up of recommendations (proxy, not an official UN measure): share of recommendations supported at the previous review that are made again at the next one (matched by wording), and instruments ratified since the previous review
 
 ## Sources (UN only)
 - OHCHR Status of Ratification Interactive Dashboard, indicators.ohchr.org (data retrieved 10 December 2026)
@@ -18,6 +19,7 @@ The boundaries and names shown and the designations used on this map do not impl
 
 ## Data files (`data/`)
 - `rat.txt`: one line per State (ISO3), 18 codes in the order ICERD, ICCPR, ICCPR-OP1, ICCPR-OP2, ICESCR, OP-ICESCR, CEDAW, OP-CEDAW, CAT, OP-CAT, CRC, OP-CRC-AC, OP-CRC-SC, OP-CRC-IC, ICMW, CPED, CRPD, OP-CRPD. `P1987` = party since 1987, `S1985` = signatory since 1985, `-` = no action.
+- `imp.txt` / `imp.json`: name, latest cycle, previous review report date, recommendations supported at the previous review, how many were made again at the latest review.
 - `upr.txt` / `upr.json`: name, cycle, recommendations total, supported, supported/noted, noted, Working Group report date, report symbol, session, all UPR recommendations, treaty body recommendations.
 
 ## Rebuilding (`src/`)

@@ -1,0 +1,193 @@
+Afghanistan|4|2019-04-03|235|5
+Albania|4|2019-07-03|186|5
+Algeria|4|2017-07-19|177|7
+Andorra|4|2020-12-24|60|2
+Angola|4|2019-12-11|259|32
+Antigua and Barbuda|3|2016-06-23|37|1
+Argentina|4|2017-12-26|175|7
+Armenia|4|2020-03-19|239|23
+Australia|4|2021-03-24|177|10
+Austria|4|2021-04-09|236|24
+Azerbaijan|4|2017-07-11|179|7
+Bahamas|4|2018-04-03|78|2
+Bahrain|4|2017-07-10|139|4
+Bangladesh|4|2018-07-11|178|11
+Barbados|4|2018-04-06|64|10
+Belarus|4|2021-01-04|137|21
+Belgium|3|2016-04-11|185|15
+Belize|4|2018-12-18|100|4
+Benin|4|2018-01-03|191|4
+Bhutan|4|2019-07-03|157|3
+Bolivia (Plurinational State of)|4|2019-12-17|206|11
+Bosnia and Herzegovina|4|2019-12-19|204|18
+Botswana|4|2018-04-11|93|3
+Brazil|4|2017-07-18|242|7
+Brunei Darussalam|4|2019-06-25|108|9
+Bulgaria|4|2020-12-21|193|14
+Burkina Faso|4|2018-07-06|184|7
+Burundi|4|2018-04-19|125|11
+Cabo Verde|4|2018-07-09|144|3
+Cambodia|4|2019-04-05|173|6
+Cameroon|4|2018-07-10|131|8
+Canada|4|2018-07-11|205|8
+Central African Republic|4|2019-01-07|179|6
+Chad|4|2018-12-28|195|9
+Chile|4|2019-04-02|211|6
+China|4|2018-12-26|284|14
+Colombia|4|2018-07-09|183|8
+Comoros|4|2019-04-25|165|6
+Congo|4|2018-12-28|188|9
+Costa Rica|4|2019-07-05|194|5
+Croatia|4|2020-12-16|194|6
+Cuba|4|2018-07-11|224|4
+Cyprus|4|2019-04-05|163|5
+Czechia|4|2017-12-27|178|2
+Côte d'Ivoire|4|2019-07-03|222|2
+Democratic People's Republic of Korea|4|2019-06-25|132|6
+Democratic Republic of the Congo|4|2019-07-05|239|5
+Denmark|3|2016-04-13|122|3
+Djibouti|4|2018-07-11|177|8
+Dominica|4|2019-07-09|86|1
+Dominican Republic|4|2019-04-18|127|5
+Ecuador|4|2017-07-10|162|4
+Egypt|4|2019-12-27|294|55
+El Salvador|4|2020-01-02|152|8
+Equatorial Guinea|4|2019-07-02|202|12
+Eritrea|4|2019-04-18|131|16
+Estonia|3|2016-04-12|142|5
+Eswatini|3|2016-07-13|131|6
+Ethiopia|4|2019-07-05|270|12
+Fiji|4|2019-12-23|207|17
+Finland|4|2017-07-14|120|9
+France|4|2018-04-11|239|6
+Gabon|4|2017-12-29|143|2
+Gambia|4|2019-12-19|207|36
+Georgia|4|2021-04-01|257|32
+Germany|4|2018-07-11|209|5
+Ghana|4|2017-12-26|212|16
+Greece|3|2016-07-06|173|6
+Grenada|4|2020-03-19|99|21
+Guatemala|4|2018-01-02|150|5
+Guinea|4|2020-03-24|203|54
+Guinea-Bissau|4|2020-03-18|193|22
+Guyana|4|2020-03-20|140|4
+Haiti|3|2016-12-20|188|8
+Honduras|4|2020-12-16|203|16
+Hungary|3|2016-10-18|189|10
+Iceland|3|2016-12-19|133|12
+India|4|2017-07-17|152|5
+Indonesia|4|2017-07-14|167|3
+Iran (Islamic Republic of)|4|2019-12-27|143|22
+Iraq|4|2019-12-20|245|20
+Ireland|3|2016-07-18|176|6
+Israel|4|2018-04-20|70|6
+Italy|4|2019-12-27|292|63
+Jamaica|4|2020-12-21|120|11
+Japan|4|2018-01-04|145|7
+Jordan|4|2019-01-07|149|4
+Kazakhstan|4|2019-12-20|214|57
+Kenya|4|2020-03-20|263|44
+Kiribati|4|2020-03-23|88|13
+Kuwait|4|2020-03-20|230|26
+Kyrgyzstan|4|2020-03-19|193|15
+Lao People's Democratic Republic|4|2020-03-18|160|10
+Latvia|3|2016-04-14|127|2
+Lebanon|4|2021-04-07|179|16
+Lesotho|4|2020-03-18|168|28
+Liberia|4|2020-12-21|166|31
+Libya|4|2021-01-05|181|10
+Liechtenstein|4|2018-04-10|84|5
+Lithuania|3|2016-12-27|153|16
+Luxembourg|4|2018-04-18|135|4
+Madagascar|4|2019-12-17|174|14
+Malawi|4|2020-12-24|192|23
+Malaysia|4|2019-01-07|148|6
+Maldives|4|2020-12-15|187|9
+Mali|4|2018-04-17|187|7
+Malta|4|2018-12-18|122|16
+Marshall Islands|4|2020-12-22|161|13
+Mauritania|4|2021-04-09|201|18
+Mauritius|4|2018-12-27|133|2
+Mexico|4|2018-12-27|262|9
+Micronesia (Federated States of)|4|2021-03-26|141|29
+Monaco|4|2018-12-26|72|5
+Mongolia|4|2020-12-28|170|11
+Montenegro|4|2018-04-18|159|9
+Morocco|4|2017-07-12|191|4
+Mozambique|3|2016-04-12|180|1
+Myanmar|2|2011-03-23|120|12
+Namibia|3|2016-04-15|190|4
+Nauru|4|2021-04-12|132|34
+Nepal|4|2021-03-30|196|10
+Netherlands|4|2017-07-18|104|3
+New Zealand|4|2019-04-01|160|3
+Nicaragua|3|2014-06-30|161|14
+Niger|3|2016-04-12|167|11
+Nigeria|4|2018-12-26|240|11
+North Macedonia|4|2019-04-09|167|6
+Norway|4|2019-06-28|176|2
+Oman|4|2021-03-25|208|9
+Pakistan|4|2017-12-29|168|9
+Palau|3|2016-04-13|82|4
+Panama|4|2020-12-21|146|8
+Papua New Guinea|3|2016-07-13|108|2
+Paraguay|3|2016-04-12|187|8
+Peru|4|2017-12-27|177|5
+Philippines|4|2017-07-18|103|0
+Poland|4|2017-07-18|144|3
+Portugal|4|2019-07-04|231|5
+Qatar|4|2019-07-11|178|2
+Republic of Korea|4|2017-12-27|121|4
+Republic of Moldova|3|2016-12-20|190|7
+Romania|4|2018-04-05|163|4
+Russian Federation|4|2018-06-12|191|5
+Rwanda|4|2021-03-25|160|17
+Saint Kitts and Nevis|4|2021-03-30|69|4
+Saint Lucia|4|2021-04-14|204|19
+Saint Vincent and the Grenadines|3|2016-07-08|75|3
+Samoa|3|2016-06-27|92|3
+San Marino|4|2020-01-03|72|19
+Sao Tome and Principe|4|2021-04-15|148|15
+Saudi Arabia|4|2018-12-26|182|7
+Senegal|4|2018-12-24|229|14
+Serbia|4|2018-04-18|175|6
+Seychelles|3|2016-04-08|142|2
+Sierra Leone|3|2016-04-14|177|5
+Singapore|3|2016-04-15|116|1
+Slovakia|4|2019-04-16|176|10
+Slovenia|4|2019-12-19|182|13
+Solomon Islands|3|2016-04-13|89|3
+Somalia|3|2016-04-13|168|3
+South Africa|4|2017-07-18|187|5
+South Sudan|3|2016-12-28|203|10
+Spain|4|2020-03-18|252|20
+Sri Lanka|4|2017-12-29|177|4
+Sudan|3|2016-07-11|180|2
+Suriname|3|2016-07-01|116|8
+Sweden|4|2020-03-18|214|14
+Switzerland|4|2017-12-29|160|10
+Syrian Arab Republic|3|2016-12-27|156|3
+Tajikistan|3|2016-07-14|153|7
+Thailand|3|2016-07-15|187|7
+Timor-Leste|3|2016-12-28|146|3
+Togo|3|2016-12-30|167|4
+Tonga|4|2018-04-16|52|1
+Trinidad and Tobago|3|2016-07-15|79|1
+Tunisia|4|2017-07-11|189|1
+Turkmenistan|4|2018-07-06|172|10
+Tuvalu|4|2018-07-10|78|5
+Türkiye|4|2020-03-24|216|17
+Uganda|3|2016-12-27|148|1
+Ukraine|3|2012-12-20|112|3
+United Arab Emirates|4|2018-04-18|132|7
+United Kingdom of Great Britain and Northern Ireland|4|2017-07-14|96|4
+United Republic of Tanzania|3|2016-07-14|131|5
+United States of America|3|2015-07-19|150|8
+Uruguay|4|2019-04-18|226|3
+Uzbekistan|4|2018-07-09|198|16
+Vanuatu|4|2019-04-05|96|4
+Venezuela (Bolivarian Republic of)|3|2016-12-27|193|3
+Viet Nam|4|2019-03-28|220|8
+Yemen|4|2019-04-17|201|36
+Zambia|4|2018-01-09|183|10
+Zimbabwe|3|2016-12-28|151|10
